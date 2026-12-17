@@ -1,0 +1,676 @@
+{
+  "tool": "Tito Hardening",
+  "version": "1.0.0",
+  "generated_at": "2026-12-17T14:56:45+02:00",
+  "host": "modal",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "kernel": "6.1.0-18-amd64",
+  "target": "/tmp/demo-root",
+  "client": "Demo Client",
+  "title": "Linux server hardening review",
+  "score": 53,
+  "grade": "F",
+  "summary": {
+    "pass": 16,
+    "warn": 21,
+    "fail": 8,
+    "info": 6,
+    "unknown": 2
+  },
+  "categories": [
+    {
+      "name": "SSH",
+      "score": 50,
+      "fail": 1,
+      "warn": 6,
+      "pass": 1,
+      "info": 2,
+      "unknown": 0
+    },
+    {
+      "name": "Accounts",
+      "score": 19,
+      "fail": 2,
+      "warn": 3,
+      "pass": 0,
+      "info": 0,
+      "unknown": 0
+    },
+    {
+      "name": "Sudo",
+      "score": 79,
+      "fail": 0,
+      "warn": 1,
+      "pass": 1,
+      "info": 1,
+      "unknown": 0
+    },
+    {
+      "name": "File permissions",
+      "score": 68,
+      "fail": 2,
+      "warn": 1,
+      "pass": 6,
+      "info": 0,
+      "unknown": 0
+    },
+    {
+      "name": "Kernel",
+      "score": 80,
+      "fail": 0,
+      "warn": 5,
+      "pass": 6,
+      "info": 0,
+      "unknown": 0
+    },
+    {
+      "name": "Network",
+      "score": 0,
+      "fail": 1,
+      "warn": 0,
+      "pass": 0,
+      "info": 1,
+      "unknown": 0
+    },
+    {
+      "name": "Firewall",
+      "score": null,
+      "fail": 0,
+      "warn": 0,
+      "pass": 0,
+      "info": 0,
+      "unknown": 1
+    },
+    {
+      "name": "Updates",
+      "score": 75,
+      "fail": 0,
+      "warn": 1,
+      "pass": 1,
+      "info": 0,
+      "unknown": 0
+    },
+    {
+      "name": "Logging",
+      "score": 70,
+      "fail": 0,
+      "warn": 2,
+      "pass": 1,
+      "info": 1,
+      "unknown": 0
+    },
+    {
+      "name": "Services",
+      "score": 25,
+      "fail": 1,
+      "warn": 2,
+      "pass": 0,
+      "info": 0,
+      "unknown": 1
+    },
+    {
+      "name": "Scheduled tasks",
+      "score": 0,
+      "fail": 1,
+      "warn": 0,
+      "pass": 0,
+      "info": 1,
+      "unknown": 0
+    }
+  ],
+  "checks": [
+    {
+      "id": "ssh.permit_root_login",
+      "title": "Direct root login over SSH",
+      "category": "SSH",
+      "status": "fail",
+      "weight": 4,
+      "detail": "PermitRootLogin is yes: root can sign in over SSH directly.",
+      "remediation": "Set 'PermitRootLogin no' (or prohibit-password) in /etc/ssh/sshd_config and reload sshd.",
+      "evidence": [
+        "PermitRootLogin yes"
+      ]
+    },
+    {
+      "id": "ssh.password_authentication",
+      "title": "Password authentication over SSH",
+      "category": "SSH",
+      "status": "warn",
+      "weight": 3,
+      "detail": "PasswordAuthentication is yes: every account can be attacked by password guessing.",
+      "remediation": "Move users to SSH keys, then set 'PasswordAuthentication no' and reload sshd.",
+      "evidence": [
+        "PasswordAuthentication yes"
+      ]
+    },
+    {
+      "id": "ssh.permit_empty_passwords",
+      "title": "Empty SSH passwords",
+      "category": "SSH",
+      "status": "pass",
+      "weight": 4,
+      "detail": "PermitEmptyPasswords is no.",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "ssh.max_auth_tries",
+      "title": "Authentication attempts per connection",
+      "category": "SSH",
+      "status": "warn",
+      "weight": 2,
+      "detail": "MaxAuthTries is 6.",
+      "remediation": "Lower MaxAuthTries to 3 or 4 to slow password guessing.",
+      "evidence": []
+    },
+    {
+      "id": "ssh.login_grace_time",
+      "title": "Login grace time",
+      "category": "SSH",
+      "status": "warn",
+      "weight": 1,
+      "detail": "LoginGraceTime is 120 seconds.",
+      "remediation": "Set LoginGraceTime to 30 or 60 seconds.",
+      "evidence": []
+    },
+    {
+      "id": "ssh.x11_forwarding",
+      "title": "X11 forwarding",
+      "category": "SSH",
+      "status": "warn",
+      "weight": 1,
+      "detail": "X11Forwarding is yes.",
+      "remediation": "Set 'X11Forwarding no' unless graphical forwarding is required.",
+      "evidence": []
+    },
+    {
+      "id": "ssh.allow_tcp_forwarding",
+      "title": "TCP forwarding over SSH",
+      "category": "SSH",
+      "status": "warn",
+      "weight": 1,
+      "detail": "AllowTcpForwarding is yes.",
+      "remediation": "Set 'AllowTcpForwarding no' if users do not need tunnelling.",
+      "evidence": []
+    },
+    {
+      "id": "ssh.client_alive_interval",
+      "title": "Idle SSH sessions time out",
+      "category": "SSH",
+      "status": "warn",
+      "weight": 1,
+      "detail": "ClientAliveInterval is 0 seconds.",
+      "remediation": "Set ClientAliveInterval 300 and ClientAliveCountMax 2 to drop idle sessions.",
+      "evidence": []
+    },
+    {
+      "id": "ssh.port",
+      "title": "SSH port",
+      "category": "SSH",
+      "status": "info",
+      "weight": 0,
+      "detail": "sshd listens on port 22.",
+      "remediation": "Changing the port reduces noise but is not a security control on its own.",
+      "evidence": []
+    },
+    {
+      "id": "ssh.allow_list",
+      "title": "SSH access restricted to named users or groups",
+      "category": "SSH",
+      "status": "info",
+      "weight": 1,
+      "detail": "AllowUsers/AllowGroups: not set",
+      "remediation": "Consider AllowGroups to limit who may reach sshd at all.",
+      "evidence": []
+    },
+    {
+      "id": "acct.uid_zero",
+      "title": "Only root has UID 0",
+      "category": "Accounts",
+      "status": "fail",
+      "weight": 5,
+      "detail": "Accounts with UID 0: backdoor",
+      "remediation": "Remove UID 0 from any other account; it is a second root login.",
+      "evidence": []
+    },
+    {
+      "id": "acct.system_shells",
+      "title": "System accounts cannot log in",
+      "category": "Accounts",
+      "status": "warn",
+      "weight": 2,
+      "detail": "System accounts with a login shell: backdoor",
+      "remediation": "Set the shell of service accounts to /usr/sbin/nologin.",
+      "evidence": []
+    },
+    {
+      "id": "acct.empty_passwords",
+      "title": "No account with an empty password",
+      "category": "Accounts",
+      "status": "fail",
+      "weight": 5,
+      "detail": "Accounts with an empty password: backdoor",
+      "remediation": "Lock these accounts with 'passwd -l <user>' or set a password immediately.",
+      "evidence": [
+        "backdoor"
+      ]
+    },
+    {
+      "id": "acct.password_aging",
+      "title": "Password expiry configured",
+      "category": "Accounts",
+      "status": "warn",
+      "weight": 2,
+      "detail": "Accounts whose password never expires: root",
+      "remediation": "Set PASS_MAX_DAYS 365 (or your policy) in /etc/login.defs and run chage for existing accounts.",
+      "evidence": []
+    },
+    {
+      "id": "acct.login_defs",
+      "title": "Password policy in login.defs",
+      "category": "Accounts",
+      "status": "warn",
+      "weight": 2,
+      "detail": "PASS_MAX_DAYS is 99999.",
+      "remediation": "Set PASS_MAX_DAYS to 365 or less in /etc/login.defs.",
+      "evidence": []
+    },
+    {
+      "id": "sudo.nopasswd",
+      "title": "sudo does not skip the password",
+      "category": "Sudo",
+      "status": "warn",
+      "weight": 3,
+      "detail": "NOPASSWD rules: 1",
+      "remediation": "Remove NOPASSWD where it is not strictly needed for automation.",
+      "evidence": [
+        "/etc/sudoers: backup ALL=(ALL) NOPASSWD: /usr/bin/rsync"
+      ]
+    },
+    {
+      "id": "sudo.wide_rules",
+      "title": "sudo grants are scoped",
+      "category": "Sudo",
+      "status": "info",
+      "weight": 1,
+      "detail": "Full ALL=(ALL) ALL grants: 2",
+      "remediation": "Prefer named command lists over full sudo.",
+      "evidence": [
+        "/etc/sudoers: root ALL=(ALL:ALL) ALL",
+        "/etc/sudoers: %sudo ALL=(ALL:ALL) ALL"
+      ]
+    },
+    {
+      "id": "sudo.permissions",
+      "title": "sudoers file permissions",
+      "category": "Sudo",
+      "status": "pass",
+      "weight": 4,
+      "detail": "Mode of /etc/sudoers is 0o440",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "perm.etc_shadow",
+      "title": "Permissions on /etc/shadow",
+      "category": "File permissions",
+      "status": "pass",
+      "weight": 5,
+      "detail": "Mode is 0o640 (only root may read the password hashes).",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "perm.etc_gshadow",
+      "title": "Permissions on /etc/gshadow",
+      "category": "File permissions",
+      "status": "pass",
+      "weight": 3,
+      "detail": "Mode is 0o640 (only root may read the group password file).",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "perm.etc_passwd",
+      "title": "Permissions on /etc/passwd",
+      "category": "File permissions",
+      "status": "pass",
+      "weight": 3,
+      "detail": "Mode is 0o644 (the account database must not be group- or world-writable).",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "perm.etc_group",
+      "title": "Permissions on /etc/group",
+      "category": "File permissions",
+      "status": "pass",
+      "weight": 2,
+      "detail": "Mode is 0o644 (the group database must not be group- or world-writable).",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "perm.etc_ssh_sshd_config",
+      "title": "Permissions on /etc/ssh/sshd_config",
+      "category": "File permissions",
+      "status": "pass",
+      "weight": 4,
+      "detail": "Mode is 0o644 (sshd configuration must not be writable by others).",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "perm.etc_crontab",
+      "title": "Permissions on /etc/crontab",
+      "category": "File permissions",
+      "status": "pass",
+      "weight": 3,
+      "detail": "Mode is 0o644 (the system crontab must not be writable by others).",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "perm.root_home",
+      "title": "Permissions on /root",
+      "category": "File permissions",
+      "status": "warn",
+      "weight": 2,
+      "detail": "Mode of /root is 0o755.",
+      "remediation": "Run: chmod 700 /root",
+      "evidence": []
+    },
+    {
+      "id": "perm.world_writable",
+      "title": "No world-writable files in system directories",
+      "category": "File permissions",
+      "status": "fail",
+      "weight": 4,
+      "detail": "World-writable files: /etc/cron.d/backdoor",
+      "remediation": "Run: chmod o-w <file> for each listed file, and check whether the content is trusted.",
+      "evidence": [
+        "/etc/cron.d/backdoor"
+      ]
+    },
+    {
+      "id": "perm.suid_in_tmp",
+      "title": "No setuid files in temporary directories",
+      "category": "File permissions",
+      "status": "fail",
+      "weight": 5,
+      "detail": "Setuid/setgid files in /tmp, /var/tmp or /dev/shm: /tmp/evil",
+      "remediation": "Remove these files and investigate how they got there.",
+      "evidence": [
+        "/tmp/evil"
+      ]
+    },
+    {
+      "id": "kernel.randomize_va_space",
+      "title": "Address space layout randomisation",
+      "category": "Kernel",
+      "status": "pass",
+      "weight": 2,
+      "detail": "kernel.randomize_va_space = 2 (expected 2)",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "kernel.dmesg_restrict",
+      "title": "Kernel log readable by unprivileged users",
+      "category": "Kernel",
+      "status": "warn",
+      "weight": 1,
+      "detail": "kernel.dmesg_restrict = 0 (expected 1)",
+      "remediation": "Set kernel.dmesg_restrict=1. Persist it in /etc/sysctl.d/99-hardening.conf and run sysctl --system.",
+      "evidence": []
+    },
+    {
+      "id": "kernel.kptr_restrict",
+      "title": "Kernel pointer addresses hidden",
+      "category": "Kernel",
+      "status": "warn",
+      "weight": 1,
+      "detail": "kernel.kptr_restrict = 0 (expected 1)",
+      "remediation": "Set kernel.kptr_restrict=1. Persist it in /etc/sysctl.d/99-hardening.conf and run sysctl --system.",
+      "evidence": []
+    },
+    {
+      "id": "net.ipv4.conf.all.rp_filter",
+      "title": "Reverse path filtering",
+      "category": "Kernel",
+      "status": "pass",
+      "weight": 2,
+      "detail": "net.ipv4.conf.all.rp_filter = 1 (expected 1)",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "net.ipv4.conf.all.accept_redirects",
+      "title": "ICMP redirects accepted",
+      "category": "Kernel",
+      "status": "warn",
+      "weight": 2,
+      "detail": "net.ipv4.conf.all.accept_redirects = 1 (expected 0)",
+      "remediation": "Set net.ipv4.conf.all.accept_redirects=0. Persist it in /etc/sysctl.d/99-hardening.conf and run sysctl --system.",
+      "evidence": []
+    },
+    {
+      "id": "net.ipv4.conf.all.send_redirects",
+      "title": "ICMP redirects sent",
+      "category": "Kernel",
+      "status": "pass",
+      "weight": 1,
+      "detail": "net.ipv4.conf.all.send_redirects = 0 (expected 0)",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "net.ipv4.conf.all.accept_source_route",
+      "title": "Source-routed packets accepted",
+      "category": "Kernel",
+      "status": "pass",
+      "weight": 1,
+      "detail": "net.ipv4.conf.all.accept_source_route = 0 (expected 0)",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "net.ipv4.tcp_syncookies",
+      "title": "SYN cookies",
+      "category": "Kernel",
+      "status": "pass",
+      "weight": 2,
+      "detail": "net.ipv4.tcp_syncookies = 1 (expected 1)",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "net.ipv4.ip_forward",
+      "title": "IP forwarding",
+      "category": "Kernel",
+      "status": "pass",
+      "weight": 1,
+      "detail": "net.ipv4.ip_forward = 0 (expected 0)",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "fs.protected_hardlinks",
+      "title": "Hardlink protection",
+      "category": "Kernel",
+      "status": "warn",
+      "weight": 1,
+      "detail": "fs.protected_hardlinks = 0 (expected 1)",
+      "remediation": "Set fs.protected_hardlinks=1. Persist it in /etc/sysctl.d/99-hardening.conf and run sysctl --system.",
+      "evidence": []
+    },
+    {
+      "id": "fs.protected_symlinks",
+      "title": "Symlink protection",
+      "category": "Kernel",
+      "status": "warn",
+      "weight": 1,
+      "detail": "fs.protected_symlinks = 0 (expected 1)",
+      "remediation": "Set fs.protected_symlinks=1. Persist it in /etc/sysctl.d/99-hardening.conf and run sysctl --system.",
+      "evidence": []
+    },
+    {
+      "id": "net.risky_exposed",
+      "title": "Database and remote-access services not exposed",
+      "category": "Network",
+      "status": "fail",
+      "weight": 4,
+      "detail": "Risky services listening on all interfaces: MySQL/MariaDB/3306",
+      "remediation": "Bind these services to 127.0.0.1, or firewall the port to known addresses.",
+      "evidence": [
+        "3306"
+      ]
+    },
+    {
+      "id": "net.public_listeners",
+      "title": "Inventory of listening services",
+      "category": "Network",
+      "status": "info",
+      "weight": 0,
+      "detail": "Listening on all interfaces: tcp/3306, tcp/22",
+      "remediation": "Review every exposed port; close anything that is not required.",
+      "evidence": []
+    },
+    {
+      "id": "fw.active",
+      "title": "Host firewall active",
+      "category": "Firewall",
+      "status": "unknown",
+      "weight": 4,
+      "detail": "Could not determine the firewall state (no readable ufw, firewalld, nftables or iptables state).",
+      "remediation": "Run as root, or confirm the firewall manually with 'ufw status' or 'nft list ruleset'.",
+      "evidence": []
+    },
+    {
+      "id": "updates.reboot_required",
+      "title": "No pending reboot for updates",
+      "category": "Updates",
+      "status": "pass",
+      "weight": 2,
+      "detail": "No reboot pending.",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "updates.auto_updates",
+      "title": "Automatic security updates",
+      "category": "Updates",
+      "status": "warn",
+      "weight": 2,
+      "detail": "No automatic update configuration found.",
+      "remediation": "Install and enable unattended-upgrades (Debian/Ubuntu) or dnf-automatic (RHEL family).",
+      "evidence": []
+    },
+    {
+      "id": "log.persistent_journal",
+      "title": "Journal persists across reboots",
+      "category": "Logging",
+      "status": "pass",
+      "weight": 2,
+      "detail": "/var/log/journal exists, so the journal survives a reboot.",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "log.auditd",
+      "title": "System audit daemon running",
+      "category": "Logging",
+      "status": "warn",
+      "weight": 2,
+      "detail": "auditd is not installed.",
+      "remediation": "Install and enable auditd so privileged actions are recorded.",
+      "evidence": []
+    },
+    {
+      "id": "log.syslog",
+      "title": "Local syslog service configured",
+      "category": "Logging",
+      "status": "warn",
+      "weight": 1,
+      "detail": "No rsyslog or syslog-ng configuration found.",
+      "remediation": "Keep a local syslog service, or forward the journal to a log server.",
+      "evidence": []
+    },
+    {
+      "id": "log.auth_log",
+      "title": "Authentication log present",
+      "category": "Logging",
+      "status": "info",
+      "weight": 1,
+      "detail": "An authentication log is present.",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "svc.risky_packages",
+      "title": "No legacy plaintext services installed",
+      "category": "Services",
+      "status": "fail",
+      "weight": 3,
+      "detail": "Installed: telnetd (Telnet server (plaintext passwords))",
+      "remediation": "Remove these packages and use their encrypted equivalents (ssh, sftp).",
+      "evidence": [
+        "telnetd (Telnet server (plaintext passwords))"
+      ]
+    },
+    {
+      "id": "svc.fail2ban",
+      "title": "Login rate limiting in place",
+      "category": "Services",
+      "status": "warn",
+      "weight": 2,
+      "detail": "fail2ban is not found.",
+      "remediation": "Install fail2ban (or sshguard) so repeated failed logins are blocked.",
+      "evidence": []
+    },
+    {
+      "id": "svc.mac",
+      "title": "Mandatory access control enabled",
+      "category": "Services",
+      "status": "unknown",
+      "weight": 3,
+      "detail": "SELinux and AppArmor state could not be read on this target.",
+      "remediation": "",
+      "evidence": []
+    },
+    {
+      "id": "svc.time_sync",
+      "title": "Clock synchronised",
+      "category": "Services",
+      "status": "warn",
+      "weight": 1,
+      "detail": "Time synchronisation is not detected.",
+      "remediation": "Enable systemd-timesyncd or chrony: log timestamps are evidence.",
+      "evidence": []
+    },
+    {
+      "id": "cron.world_writable",
+      "title": "Scheduled tasks are not writable by others",
+      "category": "Scheduled tasks",
+      "status": "fail",
+      "weight": 4,
+      "detail": "Group- or world-writable cron entries: /etc/cron.d/backdoor",
+      "remediation": "Run: chmod go-w <file> on each listed entry. A writable cron file is code execution as root.",
+      "evidence": [
+        "/etc/cron.d/backdoor"
+      ]
+    },
+    {
+      "id": "cron.user_crontabs",
+      "title": "User crontabs",
+      "category": "Scheduled tasks",
+      "status": "info",
+      "weight": 0,
+      "detail": "Non-root user crontabs: none",
+      "remediation": "Review each user crontab for tasks that should not run.",
+      "evidence": []
+    }
+  ],
+  "commands_used": [],
+  "read_only": true
+}
